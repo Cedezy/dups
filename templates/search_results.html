@@ -1,0 +1,160 @@
+{% extends "layout.html" %}
+
+{% block title %}Search Results - PC Blog{% endblock %}
+
+{% block content %}
+<div class="search-results-container">
+    <h2>Search Results</h2>
+    
+    {% if query %}
+        <p class="search-query">Results for "<strong>{{ query }}</strong>"</p>
+    {% else %}
+        <p class="search-query">Please enter a search term.</p>
+    {% endif %}
+    
+    {% if results %}
+        <div class="posts-list">
+            {% for post in results %}
+                <article class="post-card">
+                    {% if post.image_filename %}
+                        <img src="{{ url_for('static', filename='images/' + post.image_filename) }}" alt="{{ post.title }}" class="post-image">
+                    {% endif %}
+                    <div class="post-content">
+                        <h3><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h3>
+                        <p class="post-meta">
+                            By <strong>{{ post.author }}</strong> on 
+                            <time datetime="{{ post.created_at.isoformat() }}">{{ post.created_at.strftime('%B %d, %Y') }}</time>
+                        </p>
+                        <p class="post-excerpt">{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+                        <a href="{{ url_for('view_post', post_id=post.id) }}" class="read-more">Read More →</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-results">
+            <p>No posts found matching your search.</p>
+            <p><a href="{{ url_for('index') }}">Back to Home</a></p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.search-results-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.search-results-container h2 {
+    color: var(--text-color);
+    margin-bottom: 10px;
+}
+
+.search-query {
+    color: var(--text-secondary);
+    font-size: 1.05em;
+    margin-bottom: 30px;
+}
+
+.posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.post-card {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid var(--border-color);
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.post-image {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.post-content {
+    flex: 1;
+}
+
+.post-content h3 {
+    margin: 0 0 10px 0;
+}
+
+.post-content h3 a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.post-content h3 a:hover {
+    text-decoration: underline;
+}
+
+.post-meta {
+    font-size: 0.9em;
+    color: var(--text-secondary);
+    margin: 0 0 12px 0;
+}
+
+.post-excerpt {
+    color: var(--text-color);
+    line-height: 1.6;
+    margin: 0 0 12px 0;
+}
+
+.read-more {
+    color: var(--link-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.read-more:hover {
+    color: var(--link-hover);
+}
+
+.no-results {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.no-results p {
+    margin: 10px 0;
+}
+
+.no-results a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.no-results a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .post-card {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .post-image {
+        width: 100%;
+        height: 200px;
+    }
+}
+</style>
+{% endblock %}
